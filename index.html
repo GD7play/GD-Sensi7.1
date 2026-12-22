@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#ff6b00">
+<title>GD Sensi7.1</title>
+<style>
+:root{
+  --bg-0:#050811;
+  --bg-1:#0b1220;
+  --card-0:rgba(19,30,52,.94);
+  --card-1:rgba(10,16,30,.98);
+  --line:rgba(0,229,255,.22);
+  --line-strong:rgba(255,140,26,.45);
+  --text:#f4f7fb;
+  --muted:#9ab0d1;
+  --orange:#ff6b00;
+  --gold:#ffd000;
+  --cyan:#00e5ff;
+  --pink:#ff2e93;
+  --ok:#00f5a0;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 15% -5%, rgba(255,107,0,.24), transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(0,229,255,.18), transparent 38%),
+    radial-gradient(circle at 50% 100%, rgba(255,46,147,.14), transparent 48%),
+    linear-gradient(180deg,#090d1a 0%,var(--bg-0) 65%,#04060d 100%);
+  color:var(--text);
+  padding:14px 12px 36px;
+  min-height:100vh;
+}
+.app{max-width:490px;margin:0 auto}
+
+.hero-hdr{
+  position:relative;border-radius:18px;padding:14px 16px 13px;margin-bottom:12px;
+  background:linear-gradient(135deg,rgba(24,35,62,.95),rgba(11,17,32,.98));
+  border:1px solid rgba(0,229,255,.28);
+  box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+  overflow:hidden;
+}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{
+  font-size:26px;font-weight:900;letter-spacing:.6px;
+  background:linear-gradient(90deg,#ff8c1a,#ffd000,#00e5ff,#ff2e93);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.chip-ver{
+  font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;
+  background:rgba(0,229,255,.12);color:var(--cyan);border:1px solid rgba(0,229,255,.35);
+}
+.hero-sub{margin-top:4px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+
+.tabs{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;
+  background:rgba(9,14,26,.85);padding:5px;border-radius:14px;
+  border:1px solid rgba(42,63,102,.65);
+}
+.tab{
+  padding:10px 8px;border-radius:10px;border:1px solid transparent;
+  background:transparent;color:var(--muted);font-weight:800;cursor:pointer;font-size:12px;
+}
+.tab.active{
+  background:linear-gradient(135deg,var(--orange),var(--pink));
+  color:#fff;border-color:rgba(255,208,0,.45);
+  box-shadow:0 6px 18px rgba(255,46,147,.28);
+}
+
+.card{
+  background:linear-gradient(180deg,var(--card-0),var(--card-1));
+  border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;
+  box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.card-title{font-size:12px;font-weight:900;color:var(--gold);letter-spacing:.4px;text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:11.5px;color:#a8dcff;margin-bottom:6px;font-weight:800}
+select,input{
+  width:100%;padding:11px 12px;border-radius:11px;
+  border:1px solid rgba(64,96,152,.65);background:#0d1629;color:#fff;
+  margin-bottom:10px;outline:none;font-size:13.5px;
+}
+select:focus,input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.14)}
+input:disabled{opacity:.55;cursor:not-allowed}
+
+.prev-box{background:rgba(13,22,41,.92);border:1px solid var(--line-strong);border-radius:12px;padding:10px 12px}
+.prev{font-size:14px;font-weight:800;color:#fff}
+.badge-ok,.badge-warn{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800}
+.badge-ok{background:rgba(0,245,160,.12);color:var(--ok);border:1px solid rgba(0,245,160,.38)}
+.badge-warn{background:rgba(255,208,0,.14);color:var(--gold);border:1px solid rgba(255,208,0,.4)}
+.hw-meta{font-size:11px;color:var(--muted);margin-top:6px}
+.hint{font-size:11px;color:var(--muted);margin:-4px 0 8px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.styleBtn{
+  padding:11px 10px;border-radius:11px;border:1px solid rgba(64,96,152,.6);
+  background:#0e182e;color:#c7d7f2;font-weight:800;cursor:pointer;font-size:12px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+}
+.styleBtn span{font-size:10px;font-weight:600;opacity:.8}
+.styleBtn.on{background:linear-gradient(135deg,#ff6b00,#ffd000);color:#070b14;border-color:#ffd000}
+
+.weapon-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.wchip{
+  padding:7px 11px;border-radius:999px;border:1px solid rgba(64,96,152,.65);
+  background:#0d1629;color:#c6d7f5;font-size:11.5px;font-weight:800;cursor:pointer;
+}
+.wchip.on{background:linear-gradient(135deg,var(--cyan),#3a86ff);color:#050811;border-color:var(--cyan)}
+
+.gen{
+  width:100%;padding:14px;border:none;border-radius:13px;
+  background:linear-gradient(90deg,#ff6b00,#ff2e93 58%,#7b2cbf);
+  color:#fff;font-weight:900;font-size:15px;cursor:pointer;
+  box-shadow:0 10px 24px rgba(255,46,147,.32);
+}
+
+.panel{display:none}.panel.on{display:block}
+.res{display:none;margin-top:12px}.res.on{display:block}
+
+.score-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 12px;border-radius:12px;margin-bottom:10px;
+  background:linear-gradient(135deg,rgba(255,107,0,.18),rgba(0,229,255,.14));
+  border:1px solid rgba(255,208,0,.38);
+}
+.score-val{font-size:20px;font-weight:900;color:var(--gold)}
+.score-sub{font-size:10.5px;color:var(--muted)}
+
+.sensi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.metric{background:rgba(10,17,32,.92);border:1px solid rgba(56,86,138,.55);border-radius:11px;padding:9px 10px}
+.metric-k{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.metric-v{font-size:18px;font-weight:900;color:#fff;margin-top:2px}
+.bar-wrap{height:5px;border-radius:999px;background:#162440;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--orange),var(--gold))}
+
+.line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(42,63,102,.55);font-size:12.5px}
+.line:last-child{border-bottom:none}
+.line span{color:var(--muted)}
+
+.drill-box{
+  margin-top:10px;padding:11px 12px;border-radius:12px;
+  background:rgba(9,16,31,.92);border:1px solid rgba(0,229,255,.28);
+}
+.drill-title{font-size:11.5px;font-weight:900;color:var(--cyan);margin-bottom:6px;text-transform:uppercase}
+.drill-list{list-style:none;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#dce8ff}
+.drill-list li::before{content:"▸ ";color:var(--gold);font-weight:900}
+
+.tune-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.tune-btn{
+  padding:9px 8px;border-radius:10px;border:1px solid rgba(0,229,255,.32);
+  background:#0d182e;color:#cfe6ff;font-size:11px;font-weight:800;cursor:pointer;
+}
+.timer-box{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#0c1528;border:1px solid rgba(56,86,138,.6);border-radius:12px;padding:10px 12px;
+  margin-bottom:10px;
+}
+.timer-val{font-size:20px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+
+.hist-item{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:10px;background:#0c1528;
+  border:1px solid rgba(42,63,102,.55);margin-bottom:6px;font-size:11.5px;
+}
+.hist-item:last-child{margin-bottom:0}
+
+.btn{
+  padding:10px 12px;border-radius:10px;border:1px solid rgba(64,96,152,.65);
+  background:#111d36;color:#d2e0f8;font-weight:800;cursor:pointer;font-size:12px;
+}
+.btn.on{background:linear-gradient(135deg,#ff6b00,#ffd000);color:#070b14;border-color:#ffd000}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center}
+
+.stat-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.spill{background:#0c1528;border:1px solid rgba(56,86,138,.55);border-radius:11px;padding:8px 9px;text-align:center}
+.spill strong{display:block;font-size:13px;color:#fff}
+.spill span{font-size:10px;color:var(--muted)}
+.chk-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 11px;border-radius:11px;background:#0c1528;
+  border:1px solid rgba(42,63,102,.65);margin-bottom:7px;font-size:12.5px;
+}
+.chk-item input{width:auto;margin:0;accent-color:var(--orange)}
+
+.fav{
+  background:rgba(12,20,38,.95);border:1px solid rgba(0,229,255,.24);
+  border-radius:12px;padding:11px 12px;margin-bottom:9px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.fav-meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.fav-actions{display:flex;gap:6px;flex-shrink:0}
+.apply{padding:6px 10px;border-radius:8px;border:1px solid rgba(0,229,255,.45);background:rgba(0,229,255,.12);color:var(--cyan);font-size:11px;font-weight:800;cursor:pointer}
+.del{padding:6px 10px;border-radius:8px;border:1px solid #ff4757;background:rgba(255,71,87,.1);color:#ff6b78;font-size:11px;font-weight:800;cursor:pointer}
+
+.assistant-hdr{display:flex;align-items:center;gap:11px;margin-bottom:11px;padding-bottom:10px;border-bottom:1px solid rgba(0,229,255,.2)}
+.falcon-avatar{
+  width:46px;height:46px;border-radius:13px;
+  background:linear-gradient(135deg,#ff6b00,#00e5ff);
+  color:#070b14;font-weight:900;font-size:15px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.quick-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.qchip{padding:6px 10px;border-radius:999px;border:1px solid rgba(0,229,255,.32);background:rgba(0,229,255,.08);color:#bfeaff;font-size:11px;font-weight:700;cursor:pointer}
+.chat{max-height:290px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.m{padding:10px 12px;border-radius:12px;font-size:12.8px;max-width:92%;line-height:1.48;white-space:pre-line}
+.m.b{background:#0f1930;border:1px solid rgba(0,229,255,.25);align-self:flex-start}
+.m.u{background:linear-gradient(135deg,#ff6b00,#ffd000);color:#070b14;font-weight:800;align-self:flex-end}
+
+#splash{
+  position:fixed;inset:0;background:radial-gradient(circle at top,#1b1736,#070b14 65%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;
+  z-index:9999;padding:24px;text-align:center;
+}
+#splash.hide{display:none;pointer-events:none}
+.splash-bar-wrap{width:230px;height:8px;border-radius:999px;background:#132038;border:1px solid rgba(0,229,255,.38);overflow:hidden}
+.splash-bar{height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#ff6b00,#ffd000,#00e5ff);animation:gdSplash3s linear forwards}
+@keyframes gdSplash3s{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+#toast{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+  background:#0f1a31;border:1px solid var(--gold);color:#fff;
+  padding:9px 15px;border-radius:999px;font-size:12px;font-weight:700;
+  display:none;z-index:9999;box-shadow:0 8px 22px rgba(0,0,0,.5);
+}
+</style>
+</head>
+<body>
+<div id="splash">
+  <div style="font-size:32px;font-weight:900;letter-spacing:.8px;background:linear-gradient(90deg,#ff8c1a,#ffd000,#00e5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent">GD SENSI7.1</div>
+  <div style="color:#ffd000;font-weight:800;font-size:14px">Abrindo seu Gerador Favorito</div>
+  <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
+  <div id="splashTimer" style="font-size:12px;color:#9fd3ff">Fechando em 3.0s</div>
+</div>
+
+<div class="app">
+  <div class="hero-hdr">
+    <div class="brand-row">
+      <div class="brand">GD Sensi7.1</div>
+      <div class="chip-ver">Perfil por Aparelho</div>
+    </div>
+    <div class="hero-sub">
+      <span>Escolha aparelho, modelo e estilo</span>
+      <span id="hdrTier">Escolha seu aparelho</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabsBar">
+    <button type="button" class="tab active" data-tab="g">Gerador</button>
+    <button type="button" class="tab" data-tab="f">Fav (<span id="fc">0</span>)</button>
+    <button type="button" class="tab" data-tab="b">GD Ajudante</button>
+  </div>
+
+  <div class="panel on" id="pG">
+    <div class="card">
+      <div class="card-title"><span>Aparelho</span><span style="color:var(--cyan);font-size:10.5px">Calibração Individual</span></div>
+      <label for="marca">Marca</label>
+      <select id="marca">
+        <option value="">Selecione a marca...</option>
+        <option value="Oppo">Oppo</option><option value="Motorola">Motorola</option><option value="Samsung">Samsung</option><option value="Realme">Realme</option>
+        <option value="Xiaomi">Xiaomi</option><option value="Redmagic">Redmagic</option><option value="iPhone">iPhone</option><option value="Huawei">Huawei</option>
+      </select>
+
+      <label for="modelo">Modelo</label>
+      <select id="modelo"></select>
+
+      <label for="customModel">Modelo personalizado (opcional)</label>
+      <input id="customModel" type="text" placeholder="Ex: Oppo A5 4G, Moto G34, Galaxy A55...">
+
+      <div class="prev-box">
+        <div class="prev" id="prev">-</div>
+        <div id="deviceVerify"></div>
+        <div class="hw-meta" id="hwMeta">Tela e taxa de toque carregadas.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Foco de Arma</span><span id="weaponTag" style="color:var(--cyan);font-size:10.5px">SMG / Rush</span></div>
+      <div class="weapon-row" id="weaponRow">
+        <button type="button" class="wchip on" data-w="smg">SMG (MP40 / UMP)</button>
+        <button type="button" class="wchip" data-w="ar">AR (XM8 / SCAR)</button>
+        <button type="button" class="wchip" data-w="shotgun">12 / M1014</button>
+        <button type="button" class="wchip" data-w="sniper">AWM / Tiro</button>
+      </div>
+
+      <label for="dpiExact">DPI exata (200 a 1400)</label>
+      <input id="dpiExact" type="number" min="200" max="1400" placeholder="Ex: 596 (vazio usa DPI ideal do modelo)">
+      <div class="hint" id="dpiHint">DPI opcional (no iPhone fica N/A).</div>
+
+      <label for="fireBtnSize">Tamanho do botão de atirar (35% a 65%)</label>
+      <input id="fireBtnSize" type="range" min="35" max="65" value="48" style="padding:4px 0;background:transparent;border:none;box-shadow:none;margin-bottom:4px">
+      <div class="hint" id="fireBtnLabel">Botão atual: 48% (recomendado pro modelo)</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Estilo de Jogabilidade</span></div>
+      <div class="grid2" id="styleGrid">
+        <button type="button" class="btn styleBtn" data-s="fullcapa">Full Capa<span>Subida agressiva</span></button>
+        <button type="button" class="btn styleBtn" data-s="calibrado">Equilibrado<span>Estável curta/média</span></button>
+        <button type="button" class="btn styleBtn" data-s="rush">Rush<span>Giro rápido</span></button>
+        <button type="button" class="btn styleBtn" data-s="preciso">Preciso<span>Controle de recuo</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Aquecimento & Pausa Térmica</span><span id="timerStatus" style="color:var(--cyan);font-size:10.5px">3 min Treino</span></div>
+      <div class="timer-box">
+        <div>
+          <div class="timer-val" id="timerDisplay">03:00</div>
+          <div style="font-size:10.5px;color:var(--muted)">Timer rápido de sessão</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn on" id="timerToggle">Iniciar</button>
+          <button type="button" class="btn" id="timerReset">Reset</button>
+        </div>
+      </div>
+      <div class="stat-pills">
+        <div class="spill"><strong id="pillSess">0</strong><span>Gerações</span></div>
+        <div class="spill"><strong id="pillMode">Local</strong><span>IA Ativa</span></div>
+        <div class="spill"><strong id="pillStep">±3–5</strong><span>Passo Capa</span></div>
+      </div>
+      <label class="chk-item"><span>Sem capa durante partidas longas</span><input type="checkbox" class="prepChk" checked></label>
+      <label class="chk-item"><span>Evitar jogar na tomada (menos queda de FPS)</span><input type="checkbox" class="prepChk" checked></label>
+      <label class="chk-item" style="margin-bottom:0"><span>Aquecer 3 min no Modo Treino antes do CS</span><input type="checkbox" class="prepChk"></label>
+      <div style="margin-top:8px;font-size:11px;color:var(--muted)" id="prepPct">2/3 pronto</div>
+    </div>
+
+    <button type="button" class="gen" id="gerarBtn">Gerar Sensibilidade Perfeita pro Modelo</button>
+
+    <div class="card res" id="res">
+      <div class="score-banner">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#9fd3ff">PERFIL DEDICADO</div>
+          <div id="resDevice" style="font-size:13px;font-weight:800;color:#fff">-</div>
+        </div>
+        <div style="text-align:right">
+          <div class="score-val" id="resScore">0/10000</div>
+          <div class="score-sub" id="resCurve">Curva calibrada</div>
+        </div>
+      </div>
+      <div class="sensi-grid" id="sensiCards"></div>
+      <div id="out"></div>
+      <div class="tune-grid" id="tuneGrid">
+        <button type="button" class="tune-btn" data-d="-4">Passou da cabeça (-4)</button>
+        <button type="button" class="tune-btn" data-d="4">Grudou no peito (+4)</button>
+        <button type="button" class="tune-btn" data-d="0">Resetar pro modelo</button>
+      </div>
+      <div class="drill-box">
+        <div class="drill-title">Rotina rápida de calibração</div>
+        <ul class="drill-list" id="drillList"></ul>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" style="flex:1" id="copiarBtn">Copiar</button>
+        <button type="button" class="btn" style="flex:1" id="salvarBtn">Salvar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Histórico Recente</span><span id="histCount" style="color:var(--muted);font-size:10.5px">0/5</span></div>
+      <div id="histBox"><div style="color:var(--muted);font-size:12px">Gere uma sensibilidade para registrar os últimos testes.</div></div>
+    </div>
+  </div>
+
+  <div class="panel" id="pF"><div class="card" id="favs"></div></div>
+
+  <div class="panel" id="pB">
+    <div class="card">
+      <div class="assistant-hdr">
+        <div class="falcon-avatar">GD</div>
+        <div>
+          <div style="font-weight:900;font-size:14px;color:#ffd000">GD Ajudante (0–10000)</div>
+          <div style="font-size:11px;color:#9fd3ff">Modo local + Gemini opcional no navegador</div>
+        </div>
+      </div>
+      <label for="geminiKey">Chave Gemini API (opcional, salva só neste navegador)</label>
+      <input id="geminiKey" type="password" placeholder="AIza... (deixe vazio para modo local)">
+      <div class="quick-row" id="quickPrompts">
+        <button type="button" class="qchip" data-q="Por que esse perfil combina com o meu modelo?">Explicar perfil</button>
+        <button type="button" class="qchip" data-q="Qual ajuste de DPI e botão para rushar de 12?">Calibrar Rush</button>
+        <button type="button" class="qchip" data-q="Avalie minha sensibilidade atual de 0 a 10000">Avaliar sensi</button>
+      </div>
+      <div class="chat" id="chat"><div class="m b">Pronto. Cada celular do catálogo agora tem sua própria tabela de sensibilidade nos modos Rush, Full Capa, Preciso e Calibrado.</div></div>
+      <div class="row" style="margin-top:0">
+        <input id="q" placeholder="Pergunte ao GD Ajudante..." style="margin:0">
+        <button type="button" class="btn on" id="sendBtn">Enviar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+  const SPLASH_MS = 3000;
+  const startedAt = Date.now();
+  const splashEl = document.getElementById("splash");
+  const timerEl = document.getElementById("splashTimer");
+
+  function closeSplash(){
+    if (splashEl && !splashEl.classList.contains("hide")) {
+      splashEl.classList.add("hide");
+    }
+  }
+
+  const tickId = setInterval(() => {
+    const left = Math.max(0, (SPLASH_MS - (Date.now() - startedAt)) / 1000);
+    if (timerEl) timerEl.textContent = "Fechando em " + left.toFixed(1) + "s";
+    if (left <= 0) {
+      clearInterval(tickId);
+      closeSplash();
+    }
+  }, 100);
+  setTimeout(closeSplash, SPLASH_MS);
+
+  /* Perfis individuais por modelo (Geral, PV, 2x, 4x, AWM, Olhadinha, DPI ideal, Botão ideal) */
+  const CATALOGO = {
+    Oppo: {
+      tier: "ColorOS Touch",
+      aliases: {"oppo a5":"Oppo A5 4G","a5 4g":"Oppo A5 4G","reno 10":"Oppo Reno 10 5G","a78":"Oppo A78 5G"},
+      models: {
+        "Oppo A5 4G": {
+          meta: "60/90Hz • Toque médio • Estável sem capa",
+          recDpi: 596, recBtn: 48,
+          modes: {
+            rush:      { g:188, pv:174, m2:166, m4:154, awm:108, look:124 },
+            fullcapa:  { g:181, pv:168, m2:159, m4:146, awm:98,  look:118 },
+            preciso:   { g:154, pv:142, m2:133, m4:120, awm:82,  look:98  },
+            calibrado: { g:171, pv:158, m2:149, m4:136, awm:92,  look:112 }
+          }
+        },
+        "Oppo Reno 10 5G": {
+          meta: "120Hz AMOLED • Resposta rápida",
+          recDpi: 620, recBtn: 46,
+          modes: {
+            rush:      { g:184, pv:170, m2:161, m4:148, awm:102, look:120 },
+            fullcapa:  { g:176, pv:162, m2:152, m4:140, awm:94,  look:114 },
+            preciso:   { g:148, pv:136, m2:126, m4:114, awm:78,  look:94  },
+            calibrado: { g:165, pv:152, m2:143, m4:130, awm:88,  look:106 }
+          }
+        },
+        "Oppo A78 5G": {
+          meta: "90Hz • Equilíbrio térmica/toque",
+          recDpi: 580, recBtn: 49,
+          modes: {
+            rush:      { g:186, pv:172, m2:164, m4:151, awm:104, look:122 },
+            fullcapa:  { g:179, pv:165, m2:156, m4:144, awm:96,  look:116 },
+            preciso:   { g:151, pv:139, m2:130, m4:118, awm:80,  look:96  },
+            calibrado: { g:168, pv:155, m2:146, m4:133, awm:90,  look:109 }
+          }
+        }
+      }
+    },
+    Motorola: {
+      tier: "MyUX Fast",
+      aliases: {"moto g34":"Moto G34 5G","g34":"Moto G34 5G","moto g84":"Moto G84 5G","g84":"Moto G84 5G","g24":"Moto G24"},
+      models: {
+        "Moto G34 5G": {
+          meta: "120Hz LCD • Toque leve e constante",
+          recDpi: 600, recBtn: 47,
+          modes: {
+            rush:      { g:185, pv:171, m2:162, m4:149, awm:102, look:121 },
+            fullcapa:  { g:178, pv:164, m2:155, m4:142, awm:95,  look:115 },
+            preciso:   { g:149, pv:137, m2:128, m4:115, awm:79,  look:95  },
+            calibrado: { g:167, pv:154, m2:145, m4:132, awm:89,  look:108 }
+          }
+        },
+        "Moto G84 5G": {
+          meta: "120Hz pOLED • Subida rápida",
+          recDpi: 630, recBtn: 46,
+          modes: {
+            rush:      { g:182, pv:168, m2:159, m4:146, awm:99,  look:118 },
+            fullcapa:  { g:174, pv:160, m2:151, m4:138, awm:92,  look:112 },
+            preciso:   { g:146, pv:134, m2:124, m4:112, awm:76,  look:92  },
+            calibrado: { g:163, pv:150, m2:141, m4:128, awm:86,  look:104 }
+          }
+        },
+        "Moto G24": {
+          meta: "90Hz • Entrada ágil",
+          recDpi: 560, recBtn: 50,
+          modes: {
+            rush:      { g:191, pv:178, m2:169, m4:156, awm:110, look:128 },
+            fullcapa:  { g:184, pv:170, m2:161, m4:149, awm:102, look:122 },
+            preciso:   { g:157, pv:145, m2:136, m4:123, awm:84,  look:101 },
+            calibrado: { g:174, pv:161, m2:152, m4:139, awm:95,  look:115 }
+          }
+        }
+      }
+    },
+    Samsung: {
+      tier: "OneUI Balance",
+      aliases: {"a55":"Galaxy A55","a54":"Galaxy A54 5G","s24":"Galaxy S24"},
+      models: {
+        "Galaxy A55": {
+          meta: "120Hz Super AMOLED • Precisão limpa",
+          recDpi: 590, recBtn: 47,
+          modes: {
+            rush:      { g:183, pv:169, m2:160, m4:147, awm:100, look:119 },
+            fullcapa:  { g:176, pv:162, m2:153, m4:140, awm:93,  look:113 },
+            preciso:   { g:147, pv:135, m2:126, m4:113, awm:77,  look:93  },
+            calibrado: { g:164, pv:151, m2:142, m4:129, awm:87,  look:105 }
+          }
+        },
+        "Galaxy A54 5G": {
+          meta: "120Hz • Boa estabilidade em 2x/4x",
+          recDpi: 580, recBtn: 48,
+          modes: {
+            rush:      { g:185, pv:171, m2:162, m4:149, awm:102, look:121 },
+            fullcapa:  { g:178, pv:164, m2:155, m4:142, awm:95,  look:115 },
+            preciso:   { g:150, pv:138, m2:129, m4:116, awm:79,  look:96  },
+            calibrado: { g:166, pv:153, m2:144, m4:131, awm:88,  look:107 }
+          }
+        },
+        "Galaxy S24": {
+          meta: "120Hz LTPO • Toque ultra sensível",
+          recDpi: 640, recBtn: 45,
+          modes: {
+            rush:      { g:179, pv:165, m2:156, m4:143, awm:96,  look:116 },
+            fullcapa:  { g:171, pv:157, m2:148, m4:135, awm:89,  look:110 },
+            preciso:   { g:143, pv:131, m2:122, m4:110, awm:74,  look:90  },
+            calibrado: { g:160, pv:147, m2:138, m4:125, awm:84,  look:102 }
+          }
+        }
+      }
+    },
+    Realme: {
+      tier: "RealmeUI Touch",
+      aliases: {"c55":"Realme C55","11 pro":"Realme 11 Pro+"},
+      models: {
+        "Realme 11 Pro+": {
+          meta: "120Hz AMOLED • Arraste curto",
+          recDpi: 615, recBtn: 46,
+          modes: {
+            rush:      { g:184, pv:170, m2:161, m4:148, awm:101, look:120 },
+            fullcapa:  { g:177, pv:163, m2:154, m4:141, awm:94,  look:114 },
+            preciso:   { g:149, pv:137, m2:127, m4:114, awm:78,  look:94  },
+            calibrado: { g:166, pv:153, m2:144, m4:131, awm:88,  look:107 }
+          }
+        },
+        "Realme C55": {
+          meta: "90Hz • Precisa de leve empurrão",
+          recDpi: 575, recBtn: 49,
+          modes: {
+            rush:      { g:189, pv:175, m2:167, m4:154, awm:107, look:125 },
+            fullcapa:  { g:182, pv:168, m2:159, m4:147, awm:99,  look:119 },
+            preciso:   { g:155, pv:143, m2:134, m4:121, awm:83,  look:99  },
+            calibrado: { g:172, pv:159, m2:150, m4:137, awm:93,  look:113 }
+          }
+        }
+      }
+    },
+    Xiaomi: {
+      tier: "HyperOS Turbo",
+      aliases: {"poco x6":"Poco X6 Pro","note 13":"Redmi Note 13 Pro"},
+      models: {
+        "Poco X6 Pro": {
+          meta: "120Hz • Resposta de toque bem alta",
+          recDpi: 650, recBtn: 45,
+          modes: {
+            rush:      { g:178, pv:164, m2:155, m4:142, awm:95,  look:115 },
+            fullcapa:  { g:170, pv:156, m2:147, m4:134, awm:88,  look:109 },
+            preciso:   { g:142, pv:130, m2:121, m4:108, awm:73,  look:89  },
+            calibrado: { g:159, pv:146, m2:137, m4:124, awm:83,  look:101 }
+          }
+        },
+        "Redmi Note 13 Pro": {
+          meta: "120Hz AMOLED • Muito equilibrado",
+          recDpi: 610, recBtn: 46,
+          modes: {
+            rush:      { g:183, pv:169, m2:160, m4:147, awm:100, look:119 },
+            fullcapa:  { g:175, pv:161, m2:152, m4:139, awm:93,  look:113 },
+            preciso:   { g:148, pv:136, m2:127, m4:114, awm:77,  look:94  },
+            calibrado: { g:165, pv:152, m2:143, m4:130, awm:87,  look:106 }
+          }
+        }
+      }
+    },
+    Redmagic: {
+      tier: "Gaming Pro",
+      aliases: {"9 pro":"Redmagic 9 Pro"},
+      models: {
+        "Redmagic 9 Pro": {
+          meta: "120Hz Gamer • Amostragem altíssima",
+          recDpi: 680, recBtn: 44,
+          modes: {
+            rush:      { g:174, pv:160, m2:151, m4:138, awm:92,  look:112 },
+            fullcapa:  { g:166, pv:152, m2:143, m4:130, awm:85,  look:106 },
+            preciso:   { g:138, pv:126, m2:117, m4:105, awm:70,  look:86  },
+            calibrado: { g:155, pv:142, m2:133, m4:120, awm:80,  look:98  }
+          }
+        }
+      }
+    },
+    iPhone: {
+      tier: "iOS Native",
+      aliases: {"14 pro":"iPhone 14 Pro","15 pro max":"iPhone 15 Pro Max"},
+      models: {
+        "iPhone 14 Pro": {
+          meta: "120Hz ProMotion • Sem DPI",
+          recDpi: null, recBtn: 46,
+          modes: {
+            rush:      { g:180, pv:166, m2:157, m4:144, awm:97,  look:116 },
+            fullcapa:  { g:172, pv:158, m2:149, m4:136, awm:90,  look:110 },
+            preciso:   { g:144, pv:132, m2:123, m4:111, awm:75,  look:91  },
+            calibrado: { g:161, pv:148, m2:139, m4:126, awm:85,  look:103 }
+          }
+        },
+        "iPhone 15 Pro Max": {
+          meta: "120Hz ProMotion • Tela grande",
+          recDpi: null, recBtn: 47,
+          modes: {
+            rush:      { g:177, pv:163, m2:154, m4:141, awm:94,  look:114 },
+            fullcapa:  { g:169, pv:155, m2:146, m4:133, awm:87,  look:108 },
+            preciso:   { g:141, pv:129, m2:120, m4:108, awm:72,  look:88  },
+            calibrado: { g:158, pv:145, m2:136, m4:123, awm:82,  look:100 }
+          }
+        }
+      }
+    },
+    Huawei: {
+      tier: "EMUI Balance",
+      aliases: {"p60":"Huawei P60 Pro"},
+      models: {
+        "Huawei P60 Pro": {
+          meta: "120Hz OLED • Curva estável",
+          recDpi: 600, recBtn: 47,
+          modes: {
+            rush:      { g:183, pv:169, m2:160, m4:147, awm:100, look:119 },
+            fullcapa:  { g:176, pv:162, m2:153, m4:140, awm:93,  look:113 },
+            preciso:   { g:148, pv:136, m2:127, m4:114, awm:77,  look:94  },
+            calibrado: { g:165, pv:152, m2:143, m4:130, awm:87,  look:106 }
+          }
+        }
+      }
+    }
+  };
+
+  const MODE_META = {
+    rush:      { n:"Rush",      curve:"Giro rápido controlado" },
+    fullcapa:  { n:"Full Capa", curve:"Subida limpa sem passar" },
+    preciso:   { n:"Preciso",   curve:"Zero tremor e recuo firme" },
+    calibrado: { n:"Equilibrado", curve:"Estável curta/média" }
+  };
+
+  const ARMAS = {
+    smg:     { label:"SMG / Rush", dG:2,  d2:0,  tip:"Suba o dedo em J curto no peito e solte antes do topo." },
+    ar:      { label:"AR / Média", dG:-2, d2:-3, tip:"Segure 3–4 tiros controlados na 2x/4x antes de puxar." },
+    shotgun: { label:"12 / Curta", dG:4,  d2:1,  tip:"Mira no chão/ombro e puxada seca de 120°." },
+    sniper:  { label:"AWM / Tiro", dG:-5, d2:-6, tip:"Priorize estabilidade de mira e troca rápida de arma." }
+  };
+
+  let estiloAtual = "";
+  let armaAtual = "smg";
+  let ultimaSensi = null;
+  let favs = [];
+  let history = [];
+  let genCount = 0;
+  let toastTimer = null;
+
+  let secLeft = 180;
+  let timerRef = null;
+  function renderTimer(){
+    const m = String(Math.floor(secLeft / 60)).padStart(2, "0");
+    const s = String(secLeft % 60).padStart(2, "0");
+    document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+  }
+  document.getElementById("timerToggle").addEventListener("click", () => {
+    const btn = document.getElementById("timerToggle");
+    if (timerRef) {
+      clearInterval(timerRef); timerRef = null;
+      btn.textContent = "Iniciar";
+      document.getElementById("timerStatus").textContent = "Pausado";
+    } else {
+      btn.textContent = "Pausar";
+      document.getElementById("timerStatus").textContent = "Rodando";
+      timerRef = setInterval(() => {
+        if (secLeft > 0) { secLeft -= 1; renderTimer(); }
+        else { clearInterval(timerRef); timerRef = null; btn.textContent = "Iniciar"; toast("Aquecimento concluído!"); }
+      }, 1000);
+    }
+  });
+  document.getElementById("timerReset").addEventListener("click", () => {
+    clearInterval(timerRef); timerRef = null; secLeft = 180; renderTimer();
+    document.getElementById("timerToggle").textContent = "Iniciar";
+    document.getElementById("timerStatus").textContent = "3 min Treino";
+  });
+  renderTimer();
+
+  const STORAGE_FAVS = "gd_sensi71_favs_v6";
+  const STORAGE_KEY = "gd_sensi71_gemini_key_v1";
+
+  try {
+    const savedFavs = JSON.parse(localStorage.getItem(STORAGE_FAVS) || "[]");
+    if (Array.isArray(savedFavs)) favs = savedFavs;
+    const savedKey = localStorage.getItem(STORAGE_KEY) || "";
+    if (savedKey) {
+      document.getElementById("geminiKey").value = savedKey;
+      document.getElementById("pillMode").textContent = "Gemini";
+    }
+  } catch (_) {}
+
+  document.getElementById("fc").textContent = String(favs.length);
+  document.getElementById("geminiKey").addEventListener("change", e => {
+    const val = e.target.value.trim();
+    try { localStorage.setItem(STORAGE_KEY, val); } catch (_) {}
+    document.getElementById("pillMode").textContent = val ? "Gemini" : "Local";
+  });
+
+  function updatePrep(){
+    const chks = [...document.querySelectorAll(".prepChk")];
+    const done = chks.filter(c => c.checked).length;
+    document.getElementById("prepPct").textContent = `${done}/${chks.length} pronto`;
+  }
+  document.querySelectorAll(".prepChk").forEach(c => c.addEventListener("change", updatePrep));
+  updatePrep();
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = "none"; }, 1850);
+  }
+
+  function setTab(key) {
+    document.querySelectorAll("#tabsBar .tab").forEach(b => b.classList.toggle("active", b.dataset.tab === key));
+    const map = { g:"pG", f:"pF", b:"pB" };
+    Object.keys(map).forEach(k => document.getElementById(map[k]).classList.toggle("on", k === key));
+    if (key === "f") renderFavs();
+  }
+
+  document.getElementById("tabsBar").addEventListener("click", e => {
+    const btn = e.target.closest(".tab");
+    if (btn) setTab(btn.dataset.tab);
+  });
+
+  const fireInput = document.getElementById("fireBtnSize");
+  fireInput.addEventListener("input", () => {
+    const v = parseInt(fireInput.value, 10) || 48;
+    const tip = v <= 44 ? "capa rápida" : (v >= 56 ? "controle firme" : "equilibrado");
+    document.getElementById("fireBtnLabel").textContent = `Botão atual: ${v}% (${tip})`;
+  });
+
+  document.getElementById("weaponRow").addEventListener("click", e => {
+    const chip = e.target.closest(".wchip");
+    if (!chip) return;
+    armaAtual = chip.dataset.w;
+    document.querySelectorAll(".wchip").forEach(c => c.classList.toggle("on", c === chip));
+    document.getElementById("weaponTag").textContent = (ARMAS[armaAtual] && ARMAS[armaAtual].label) || "SMG / Rush";
+  });
+
+  function getFallbackProfile(marca){
+    return {
+      meta: `Perfil base ${marca} (não listado)`,
+      recDpi: marca === "iPhone" ? null : 580,
+      recBtn: 48,
+      modes: {
+        rush:      { g:186, pv:172, m2:163, m4:150, awm:103, look:121 },
+        fullcapa:  { g:179, pv:165, m2:156, m4:143, awm:96,  look:116 },
+        preciso:   { g:151, pv:139, m2:130, m4:117, awm:80,  look:96  },
+        calibrado: { g:168, pv:155, m2:146, m4:133, awm:90,  look:108 }
+      }
+    };
+  }
+
+  function resolveDevice() {
+    const marca = document.getElementById("marca").value;
+    const selModel = document.getElementById("modelo").value;
+    const customRaw = (document.getElementById("customModel").value || "").trim();
+    if (!marca) {
+      return { marca:"", modelo:customRaw, verified:false, empty:true, label:"Selecione a marca do celular", tier:"", profile:null };
+    }
+    const pack = CATALOGO[marca] || { tier:"Geral", aliases:{}, models:{} };
+    const names = Object.keys(pack.models || {});
+
+    if (!customRaw) {
+      if (!selModel) {
+        return { marca, modelo:"", verified:false, empty:true, label:"Selecione o modelo ou digite um personalizado", tier:pack.tier, profile:null };
+      }
+      const profile = pack.models[selModel] || getFallbackProfile(marca);
+      return { marca, modelo:selModel, verified:true, empty:false, label:"Perfil dedicado", tier:pack.tier, profile };
+    }
+    const norm = customRaw.toLowerCase();
+    const exact = names.find(m => m.toLowerCase() === norm);
+    if (exact) {
+      return { marca, modelo:exact, verified:true, label:"Perfil dedicado", tier:pack.tier, profile:pack.models[exact] };
+    }
+    const aliasKey = Object.keys(pack.aliases).find(k => norm.includes(k));
+    if (aliasKey && pack.models[pack.aliases[aliasKey]]) {
+      const target = pack.aliases[aliasKey];
+      return { marca, modelo:target, verified:true, label:"Perfil por alias", tier:pack.tier, profile:pack.models[target] };
+    }
+    return { marca, modelo:customRaw, verified:false, label:"Personalizado (base da marca)", tier:pack.tier, profile:getFallbackProfile(marca) };
+  }
+
+  function updateDevicePreview() {
+    const dev = resolveDevice();
+    const box = document.getElementById("deviceVerify");
+    if (dev.empty || !dev.profile) {
+      document.getElementById("prev").textContent = dev.marca ? `${dev.marca} —` : "Nenhum aparelho selecionado";
+      document.getElementById("hdrTier").textContent = dev.marca || "Escolha seu aparelho";
+      document.getElementById("hwMeta").textContent = dev.label;
+      box.innerHTML = `<span class="badge-warn">! ${dev.label}</span>`;
+      return;
+    }
+    document.getElementById("prev").textContent = dev.marca + " " + dev.modelo;
+    document.getElementById("hdrTier").textContent = dev.modelo;
+    document.getElementById("hwMeta").textContent = `${dev.profile.meta} • Botão ideal: ${dev.profile.recBtn}%` + (dev.profile.recDpi ? ` • DPI ideal: ${dev.profile.recDpi}` : " • Sem DPI");
+    fireInput.value = String(dev.profile.recBtn);
+    document.getElementById("fireBtnLabel").textContent = `Botão atual: ${dev.profile.recBtn}% (ideal pro modelo)`;
+    box.innerHTML = dev.verified
+      ? `<span class="badge-ok">✓ ${dev.label} • ${dev.tier}</span>`
+      : `<span class="badge-warn">! ${dev.label}</span>`;
+  }
+
+  function fillModelos() {
+    const marca = document.getElementById("marca").value;
+    const sel = document.getElementById("modelo");
+    sel.innerHTML = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = marca ? "Selecione o modelo..." : "Escolha a marca primeiro...";
+    sel.appendChild(placeholder);
+    if (marca && CATALOGO[marca]) {
+      Object.keys(CATALOGO[marca].models).forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        sel.appendChild(opt);
+      });
+    }
+    const dpiInp = document.getElementById("dpiExact");
+    const dpiHint = document.getElementById("dpiHint");
+    if (marca === "iPhone") {
+      dpiInp.disabled = true; dpiInp.value = "";
+      dpiHint.textContent = "No iPhone a DPI é N/A.";
+    } else {
+      dpiInp.disabled = false;
+      dpiHint.textContent = "Se deixar vazio, o app escolhe a melhor DPI pro seu modelo e modo.";
+    }
+    updateDevicePreview();
+  }
+
+  document.getElementById("marca").addEventListener("change", fillModelos);
+  document.getElementById("modelo").addEventListener("change", updateDevicePreview);
+  document.getElementById("customModel").addEventListener("input", updateDevicePreview);
+
+  document.getElementById("styleGrid").addEventListener("click", e => {
+    const btn = e.target.closest(".styleBtn");
+    if (!btn) return;
+    estiloAtual = btn.dataset.s;
+    document.querySelectorAll(".styleBtn").forEach(b => b.classList.toggle("on", b === btn));
+  });
+
+  function renderHistory(){
+    const box = document.getElementById("histBox");
+    document.getElementById("histCount").textContent = `${history.length}/5`;
+    if (!history.length) return;
+    box.innerHTML = history.map((h, i) =>
+      `<div class="hist-item"><div><strong>#${i+1} ${h.n}</strong> [${h.s}] • G ${h.g}</div><span style="color:var(--cyan);font-weight:800">${h.b}</span></div>`
+    ).join("");
+  }
+
+  function renderResult(x) {
+    document.getElementById("resDevice").textContent = `${x.m} ${x.n} • ${x.s} (${x.weaponLabel || "SMG"})`;
+    document.getElementById("resScore").textContent = `${x.score}/10000`;
+    document.getElementById("resCurve").textContent = x.curve;
+
+    const metrics = [["Geral", x.g], ["Ponto Vermelho", x.pv], ["Mira 2x", x.m2], ["Mira 4x", x.m4]];
+    document.getElementById("sensiCards").innerHTML = metrics.map(([k, v]) => {
+      const pct = Math.max(15, Math.min(100, Math.round((v / 200) * 100)));
+      return `<div class="metric"><div class="metric-k">${k}</div><div class="metric-v">${v}</div><div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+    }).join("");
+
+    document.getElementById("out").innerHTML =
+      `<div class="line"><span>AWM / Mira</span><strong>${x.awm}</strong></div>` +
+      `<div class="line"><span>Olhadinha</span><strong>${x.look}</strong></div>` +
+      `<div class="line"><span>DPI</span><strong>${x.dpi}</strong></div>` +
+      `<div class="line"><span>Botão de Atirar</span><strong>${x.b}</strong></div>` +
+      `<div class="line"><span>Perfil do Aparelho</span><strong>${x.verified ? "Dedicado" : "Base da marca"}</strong></div>`;
+
+    const weaponTip = (ARMAS[x.weaponId] && ARMAS[x.weaponId].tip) || ARMAS.smg.tip;
+    document.getElementById("drillList").innerHTML =
+      `<li>${weaponTip}</li>` +
+      `<li>Valores calibrados exclusivamente para ${x.m} ${x.n} no modo ${x.s}.</li>` +
+      `<li>Use os botões -4 / +4 acima se quiser ajuste fino sem perder a base do modelo.</li>`;
+
+    document.getElementById("res").classList.add("on");
+  }
+
+  function buildSensi(deltaG){
+    const dev = resolveDevice();
+    if (dev.empty || !dev.profile) {
+      toast("Escolha a marca e o modelo do celular primeiro!");
+      return false;
+    }
+    if (!estiloAtual) {
+      toast("Escolha um estilo de jogabilidade!");
+      return false;
+    }
+    const prof = dev.profile;
+    const mData = prof.modes[estiloAtual] || prof.modes.calibrado;
+    const mMeta = MODE_META[estiloAtual] || MODE_META.calibrado;
+    const wCfg = ARMAS[armaAtual] || ARMAS.smg;
+
+    const raw = document.getElementById("dpiExact").value;
+    const btnSize = Math.max(35, Math.min(65, parseInt(fireInput.value, 10) || prof.recBtn));
+    const dpiUsed = dev.marca === "iPhone" ? null : (raw ? Math.max(200, Math.min(1400, parseInt(raw, 10) || prof.recDpi)) : prof.recDpi);
+
+    /* DPI ideal calculada automaticamente conforme o modelo + modo quando o usuário não escolhe */
+    const modeDpiOffset = { rush: 30, fullcapa: 15, calibrado: 0, preciso: -40 };
+    const autoDpi = dev.marca === "iPhone"
+      ? null
+      : Math.max(200, Math.min(1400, prof.recDpi + (modeDpiOffset[estiloAtual] || 0) + (wCfg.dG * 4)));
+    const dpiFinal = dev.marca === "iPhone"
+      ? null
+      : (raw ? Math.max(200, Math.min(1400, parseInt(raw, 10) || autoDpi)) : autoDpi);
+
+    /* Compensação real com base na DPI escolhida vs DPI ideal do modelo/modo */
+    const dpiDelta = dpiFinal === null || !raw ? 0 : Math.max(-18, Math.min(12, -Math.round((dpiFinal - autoDpi) / 65)));
+    const btnDelta = Math.round((prof.recBtn - btnSize) * 0.25);
+
+    let g, pv, m2, m4, awm, look;
+    if (deltaG && ultimaSensi) {
+      g  = Math.max(100, Math.min(196, ultimaSensi.g + deltaG));
+      pv = Math.max(90,  Math.min(188, ultimaSensi.pv + deltaG));
+      m2 = Math.max(80,  Math.min(180, ultimaSensi.m2 + deltaG));
+      m4 = Math.max(70,  Math.min(170, ultimaSensi.m4 + deltaG));
+      awm = ultimaSensi.awm;
+      look = ultimaSensi.look;
+    } else {
+      g   = Math.max(100, Math.min(196, mData.g + wCfg.dG + dpiDelta + btnDelta));
+      pv  = Math.max(90,  Math.min(188, mData.pv + wCfg.dG + dpiDelta));
+      m2  = Math.max(80,  Math.min(180, mData.m2 + wCfg.d2 + dpiDelta));
+      m4  = Math.max(70,  Math.min(170, mData.m4 + wCfg.d2 + dpiDelta));
+      awm = Math.max(40,  Math.min(140, mData.awm));
+      look = Math.max(60, Math.min(160, mData.look));
+    }
+
+    const donePrep = [...document.querySelectorAll(".prepChk")].filter(c => c.checked).length;
+    let score = 9250 + (dev.verified ? 380 : 120) + (donePrep * 90);
+    if (!raw || Math.abs(dpiFinal - autoDpi) <= 45) score += 100;
+    score = Math.max(0, Math.min(10000, score));
+
+    genCount += 1;
+    document.getElementById("pillSess").textContent = String(genCount);
+
+    ultimaSensi = {
+      id: Date.now(), m: dev.marca, n: dev.modelo, verified: dev.verified,
+      s: mMeta.n, curve: mMeta.curve, score,
+      weaponId: armaAtual, weaponLabel: wCfg.label,
+      g, pv, m2, m4, awm, look,
+      dpi: dev.marca === "iPhone" ? "N/A" : (raw ? `${dpiFinal} (sua DPI)` : `${autoDpi} (melhor pro modo)`),
+      b: btnSize + "%", btnRaw: btnSize
+    };
+    history.unshift(ultimaSensi);
+    history = history.slice(0, 5);
+    renderHistory();
+    renderResult(ultimaSensi);
+  }
+
+  document.getElementById("gerarBtn").addEventListener("click", () => {
+    if (buildSensi(0) !== false) toast("Perfil perfeito gerado!");
+  });
+
+  document.getElementById("tuneGrid").addEventListener("click", e => {
+    const btn = e.target.closest(".tune-btn");
+    if (!btn) return;
+    const d = parseInt(btn.dataset.d, 10) || 0;
+    buildSensi(d);
+    toast(d < 0 ? "Ajustado (-4)" : (d > 0 ? "Ajustado (+4)" : "Resetado pro modelo!"));
+  });
+
+  document.getElementById("copiarBtn").addEventListener("click", () => {
+    if (!ultimaSensi) return;
+    const x = ultimaSensi;
+    const txt = `${x.m} ${x.n} [${x.s}/${x.weaponLabel}] G:${x.g} PV:${x.pv} 2x:${x.m2} 4x:${x.m4} AWM:${x.awm} Olh:${x.look} DPI:${x.dpi} B:${x.b} Score:${x.score}/10000`;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+    toast("Copiado!");
+  });
+
+  document.getElementById("salvarBtn").addEventListener("click", () => {
+    if (!ultimaSensi) return;
+    favs.unshift(ultimaSensi);
+    try { localStorage.setItem(STORAGE_FAVS, JSON.stringify(favs)); } catch (_) {}
+    document.getElementById("fc").textContent = String(favs.length);
+    toast("Salvo nos favoritos!");
+  });
+
+  function renderFavs() {
+    const box = document.getElementById("favs");
+    if (!favs.length) {
+      box.innerHTML = '<div style="color:#9ab0d1;text-align:center;padding:12px">Sem favoritos salvos ainda. Gere uma sensi e toque em Salvar.</div>';
+      return;
+    }
+    box.innerHTML = favs.map(x =>
+      `<div class="fav">
+        <div>
+          <strong>${x.m} ${x.n} (${x.s})</strong>
+          <div class="fav-meta">${x.weaponLabel || ""} • G ${x.g} • 2x ${x.m2} • DPI ${x.dpi} • ${x.b}</div>
+        </div>
+        <div class="fav-actions">
+          <button type="button" class="apply" data-apply="${x.id}">Aplicar</button>
+          <button type="button" class="del" data-del="${x.id}">Excluir</button>
+        </div>
+      </div>`
+    ).join("");
+  }
+
+  document.getElementById("favs").addEventListener("click", e => {
+    const applyBtn = e.target.closest(".apply");
+    if (applyBtn) {
+      const found = favs.find(item => String(item.id) === applyBtn.dataset.apply);
+      if (found) {
+        ultimaSensi = found;
+        renderResult(found);
+        setTab("g");
+        toast("Favorito aplicado!");
+      }
+      return;
+    }
+    const delBtn = e.target.closest(".del");
+    if (!delBtn) return;
+    favs = favs.filter(item => String(item.id) !== delBtn.dataset.del);
+    try { localStorage.setItem(STORAGE_FAVS, JSON.stringify(favs)); } catch (_) {}
+    document.getElementById("fc").textContent = String(favs.length);
+    renderFavs();
+    toast("Removido!");
+  });
+
+  async function sendChat(overrideText) {
+    const inp = document.getElementById("q");
+    const v = (typeof overrideText === "string" ? overrideText : (inp.value || "")).trim();
+    if (!v) return;
+    if (typeof overrideText !== "string") inp.value = "";
+
+    const chat = document.getElementById("chat");
+    chat.insertAdjacentHTML("beforeend", `<div class="m u">${v}</div>`);
+
+    const key = (document.getElementById("geminiKey").value || "").trim();
+    const dev = resolveDevice();
+    const ctx = ultimaSensi
+      ? `Aparelho: ${ultimaSensi.m} ${ultimaSensi.n}, Modo: ${ultimaSensi.s}, Arma: ${ultimaSensi.weaponLabel}, Geral: ${ultimaSensi.g}, PV: ${ultimaSensi.pv}, 2x: ${ultimaSensi.m2}, 4x: ${ultimaSensi.m4}, DPI: ${ultimaSensi.dpi}, Botão: ${ultimaSensi.b}, Score: ${ultimaSensi.score}/10000.`
+      : (dev.profile ? `Aparelho atual: ${dev.marca} ${dev.modelo} (${dev.profile.meta}).` : `Aparelho ainda não selecionado.`);
+
+    let resp = "";
+    if (key) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Você é o GD Ajudante (persona Falcão, score 0-10000) em português do Brasil. Seja direto e útil. ${ctx}
+Pergunta: ${v}` }] }]
+          })
+        });
+        const data = await res.json();
+        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        resp = text ? `[Gemini] ${text.trim()}` : `[Local • chave sem resposta] ${ctx}`;
+      } catch (_) {
+        resp = `[Local • fallback] ${ctx} Ajuste com os botões -4 / +4 no Gerador.`;
+      }
+    } else {
+      const score = ultimaSensi ? ultimaSensi.score : 9350;
+      resp = `[Local] Score ${score}/10000 • ${ctx}
+• ${dev.profile ? `Esse perfil já parte da DPI (${dev.profile.recDpi || "N/A"}) e botão (${dev.profile.recBtn}%) ideais pro modelo.` : "Escolha a marca, o modelo e o estilo no Gerador para ver a DPI e botão ideais."}
+• Se precisar de ajuste fino, use -4 / +4 no Gerador.`;
+    }
+
+    chat.insertAdjacentHTML("beforeend", `<div class="m b">${resp}</div>`);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  document.getElementById("sendBtn").addEventListener("click", () => sendChat());
+  document.getElementById("q").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+  document.getElementById("quickPrompts").addEventListener("click", e => {
+    const chip = e.target.closest(".qchip");
+    if (chip) sendChat(chip.dataset.q);
+  });
+
+  fillModelos();
+})();
+</script>
+</body>
+</html>
